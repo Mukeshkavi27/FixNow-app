@@ -92,6 +92,9 @@ class AppUser {
       return atIndex > 0 ? trimmedEmail.substring(0, atIndex) : trimmedEmail;
     }
 
+    final trimmedPhone = phone.trim();
+    if (trimmedPhone.isNotEmpty) return trimmedPhone;
+
     return role == UserRole.technician ? 'Unnamed technician' : 'Unnamed user';
   }
 

@@ -44,7 +44,15 @@ class AuthRepository {
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
   Stream<AppUser?> watchUser(String uid) {
-    return _firestore.collection('users').doc(uid).snapshots().map((doc) {
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .snapshots(includeMetadataChanges: true)
+        .where((doc) {
+      // An empty local cache does not prove that the server profile is missing.
+      // Wait for the server before routing a signed-in user to the error page.
+      return doc.exists || !doc.metadata.isFromCache;
+    }).map((doc) {
       if (!doc.exists) return null;
       return AppUser.fromFirestore(doc);
     });

@@ -26,4 +26,17 @@ void main() {
   test('has a visible fallback when neither name nor email exists', () {
     expect(user(name: '', email: '').displayName, 'Unnamed technician');
   });
+
+  test('uses a phone identity before the unnamed fallback', () {
+    final technician = AppUser(
+      uid: 'phone-technician',
+      name: ' ',
+      email: '',
+      phone: ' 9876543210 ',
+      role: UserRole.technician,
+      createdAt: DateTime(2026, 11, 20),
+      isActive: true,
+    );
+    expect(technician.displayName, '9876543210');
+  });
 }

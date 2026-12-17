@@ -10,6 +10,7 @@ import '../../../app/widgets/resilient_asset_image.dart';
 import '../../../core/branches/branch_info.dart';
 import '../../../core/branches/branch_repository.dart';
 import '../../../core/enums/booking_status.dart';
+import '../../../core/enums/user_role.dart';
 import '../../../core/services/reverse_geocoding_service.dart';
 import '../../admin/data/admin_repository.dart';
 import '../../auth/data/auth_repository.dart';
@@ -776,7 +777,7 @@ class SuperAdminDashboardScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${technician.name} currently works from '
+                  '${technician.displayName} currently works from '
                   '${technician.branchName ?? 'an unassigned branch'}.',
                 ),
                 const SizedBox(height: 16),
@@ -2147,6 +2148,10 @@ class _PersonRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700)),
+                if (user.role == UserRole.technician &&
+                    user.email.trim().isNotEmpty)
+                  Text(user.email.trim(),
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
                 Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),

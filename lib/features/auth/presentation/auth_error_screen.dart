@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../core/errors/user_facing_error.dart';
 import '../data/auth_repository.dart';
 
 class AuthErrorScreen extends ConsumerWidget {
@@ -10,8 +11,10 @@ class AuthErrorScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userAsync = ref.watch(currentUserProvider);
-    final message = userAsync.error?.toString() ??
-        'We could not load your FixNow account profile.';
+    final message = userAsync.hasError
+        ? userFacingOperationError(userAsync.error!)
+        : 'Your sign-in succeeded, but your FixNow account profile was not found. '
+            'Contact your FixNow administrator to restore your account profile.';
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -57,6 +60,14 @@ class AuthErrorScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: userAsync.isLoading
+                          ? null
+                          : () => ref.invalidate(currentUserProvider),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Try again'),
+                    ),
+                    const SizedBox(height: 8),
                     FilledButton.icon(
                       onPressed: () =>
                           ref.read(authRepositoryProvider).signOut(),
